@@ -1,1 +1,0 @@
-# Majit-frontend
