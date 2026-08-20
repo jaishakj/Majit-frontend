@@ -1,0 +1,8 @@
+.loading-heart {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-7) 0;
+  font-size: var(--fs-small);
+}

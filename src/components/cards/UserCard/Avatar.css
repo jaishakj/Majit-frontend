@@ -1,0 +1,32 @@
+.avatar {
+  position: relative;
+  border-radius: 50%;
+  overflow: visible;
+  flex-shrink: 0;
+  filter: drop-shadow(0 0 24px var(--glow-pink-soft));
+}
+
+.avatar svg {
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+.avatar-edit-btn {
+  position: absolute;
+  bottom: 2%;
+  right: 2%;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--bg-panel-glass-strong);
+  border: 1px solid var(--border-accent-strong);
+  color: var(--accent-pink-bright);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.avatar-edit-btn:hover {
+  transform: scale(1.08);
+}

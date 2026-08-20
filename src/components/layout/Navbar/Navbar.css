@@ -1,0 +1,69 @@
+.navbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  padding: var(--space-4) 0;
+  background: linear-gradient(180deg, rgba(10, 7, 20, 0.9), rgba(10, 7, 20, 0.55) 80%, transparent);
+  backdrop-filter: blur(10px);
+}
+
+.navbar-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-5);
+}
+
+.navbar-links {
+  display: flex;
+  gap: var(--space-6);
+}
+
+.navbar-link {
+  font-size: var(--fs-small);
+  font-weight: 600;
+  color: var(--text-secondary);
+  padding: var(--space-2) 0;
+  position: relative;
+  transition: color var(--dur-fast) var(--ease-out);
+}
+
+.navbar-link.is-active,
+.navbar-link:hover {
+  color: var(--text-primary);
+}
+
+.navbar-link.is-active::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--accent-gradient);
+}
+
+.navbar-profile-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--bg-panel-glass);
+  border: 1px solid var(--border-hairline);
+  color: var(--accent-pink-bright);
+  transition: border-color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
+}
+
+.navbar-profile-btn:hover {
+  border-color: var(--border-accent-strong);
+  transform: translateY(-1px);
+}
+
+@media (max-width: 640px) {
+  .navbar-links {
+    gap: var(--space-4);
+  }
+}

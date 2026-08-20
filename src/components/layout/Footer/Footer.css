@@ -1,0 +1,23 @@
+.footer {
+  padding: var(--space-6) 0 var(--space-5);
+  border-top: 1px solid var(--border-hairline);
+  margin-top: var(--space-8);
+}
+
+.footer-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--fs-small);
+  color: var(--text-primary);
+}
+
+@media (max-width: 560px) {
+  .footer-inner {
+    flex-direction: column;
+    gap: var(--space-2);
+    text-align: center;
+  }
+}

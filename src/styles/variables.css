@@ -1,0 +1,68 @@
+:root {
+  /* ---- Color: deep navy-plum ground, single magenta-to-violet accent ---- */
+  --bg-void: #0a0714;
+  --bg-deep: #120c1f;
+  --bg-panel: #1a1229;
+  --bg-panel-glass: rgba(26, 18, 41, 0.55);
+  --bg-panel-glass-strong: rgba(26, 18, 41, 0.82);
+
+  --border-hairline: rgba(255, 255, 255, 0.08);
+  --border-accent: rgba(236, 72, 153, 0.35);
+  --border-accent-strong: rgba(236, 72, 153, 0.6);
+
+  --accent-pink: #ec4899;
+  --accent-pink-bright: #ff5f9e;
+  --accent-violet: #a855f7;
+  --accent-gradient: linear-gradient(120deg, #ff5f9e 0%, #ec4899 45%, #a855f7 100%);
+  --accent-gradient-soft: linear-gradient(160deg, rgba(255, 95, 158, 0.16), rgba(168, 85, 247, 0.08));
+  --glow-pink: rgba(236, 72, 153, 0.45);
+  --glow-pink-soft: rgba(236, 72, 153, 0.18);
+
+  --text-primary: #f8f5fb;
+  --text-secondary: #b7add0;
+  --text-muted: #7c7295;
+  --text-on-accent: #ffffff;
+
+  /* ---- Type ---- */
+  --font-display: "Outfit", "Segoe UI", sans-serif;
+  --font-body: "Manrope", "Segoe UI", sans-serif;
+
+  --fs-hero: clamp(2.4rem, 5vw, 3.6rem);
+  --fs-h1: clamp(1.8rem, 3.4vw, 2.4rem);
+  --fs-h2: 1.5rem;
+  --fs-h3: 1.15rem;
+  --fs-body: 1rem;
+  --fs-small: 0.875rem;
+  --fs-tiny: 0.75rem;
+
+  /* ---- Space / radius / motion ---- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+
+  --radius-sm: 12px;
+  --radius-md: 20px;
+  --radius-lg: 28px;
+  --radius-pill: 999px;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-fast: 160ms;
+  --dur-med: 340ms;
+  --dur-slow: 640ms;
+
+  --shadow-panel: 0 24px 60px -20px rgba(0, 0, 0, 0.6);
+  --shadow-glow: 0 0 40px var(--glow-pink-soft);
+
+  --max-width: 1200px;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    color-scheme: dark;
+  }
+}

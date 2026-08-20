@@ -1,0 +1,42 @@
+.match-reveal {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  padding-top: var(--space-6);
+}
+
+.match-reveal-trail {
+  position: absolute;
+  top: -40px;
+  right: -10%;
+  width: 60%;
+  max-width: 420px;
+  pointer-events: none;
+}
+
+.match-reveal-envelope {
+  position: relative;
+  width: min(92vw, 420px);
+  padding: var(--space-7) var(--space-5) var(--space-6);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(160deg, rgba(236, 72, 153, 0.22), rgba(168, 85, 247, 0.1));
+  border: 1px solid var(--border-accent);
+  box-shadow: 0 30px 80px -30px var(--glow-pink);
+}
+
+.envelope-flap {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  translate: -50% -46%;
+  width: 78%;
+  height: 90px;
+  background: linear-gradient(160deg, rgba(255, 95, 158, 0.35), rgba(168, 85, 247, 0.18));
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+}
+
+.envelope-card {
+  position: relative;
+  z-index: 1;
+}

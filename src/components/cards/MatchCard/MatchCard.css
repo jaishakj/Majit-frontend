@@ -1,0 +1,105 @@
+.match-card {
+  width: min(92vw, 360px);
+  padding: var(--space-6) var(--space-5) var(--space-5);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.match-card-portrait {
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  padding: var(--space-4) 0;
+  background: radial-gradient(circle at 50% 30%, rgba(236, 72, 153, 0.14), transparent 70%);
+}
+
+.match-card-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  text-align: center;
+}
+
+.match-card-name {
+  font-size: var(--fs-h2);
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.match-card-age {
+  font-family: var(--font-body);
+  font-weight: 500;
+  color: var(--text-secondary);
+  font-size: var(--fs-body);
+}
+
+.match-card-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-secondary);
+  font-size: var(--fs-small);
+}
+
+.match-card-tag svg {
+  color: var(--accent-pink-bright);
+}
+
+.match-card-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+.match-card-chip {
+  font-size: var(--fs-tiny);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--accent-gradient-soft);
+  border: 1px solid var(--border-accent);
+  color: var(--text-primary);
+}
+
+.match-card-actions {
+  display: flex;
+  gap: var(--space-5);
+  margin-top: var(--space-2);
+}
+
+.match-card-skip,
+.match-card-connect {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-panel);
+  transition: transform var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+}
+
+.match-card-skip {
+  width: 48px;
+  height: 48px;
+  color: var(--text-secondary);
+}
+
+.match-card-connect {
+  width: 60px;
+  height: 60px;
+  color: #fff;
+  background: var(--accent-gradient);
+  border: none;
+  box-shadow: 0 12px 30px -10px var(--glow-pink);
+}
+
+.match-card-skip:hover,
+.match-card-connect:hover {
+  transform: translateY(-2px);
+}

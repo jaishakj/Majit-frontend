@@ -1,0 +1,45 @@
+.interest-chart {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.interest-chart-row {
+  display: grid;
+  grid-template-columns: 22px auto 1fr 44px;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.interest-chart-icon {
+  color: var(--accent-pink-bright);
+  display: inline-flex;
+}
+
+.interest-chart-label {
+  font-size: var(--fs-small);
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+.interest-chart-bar-track {
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.06);
+  overflow: hidden;
+}
+
+.interest-chart-bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: var(--accent-gradient);
+  transition: width var(--dur-slow) var(--ease-out);
+}
+
+.interest-chart-value {
+  font-size: var(--fs-small);
+  font-weight: 600;
+  color: var(--text-primary);
+  text-align: right;
+}
