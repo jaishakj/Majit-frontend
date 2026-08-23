@@ -159,7 +159,7 @@ function AdminTable({ items, onEdit, onDelete }) {
           </tr>
         </thead>
         <tbody>
-          {items.map((u) => (
+          {(items || []).map((u) => (
             <tr key={u.id}>
               <td className="admin-table-name">
                 <Avatar size={30} gender={u.gender} />
@@ -189,7 +189,7 @@ function AdminTable({ items, onEdit, onDelete }) {
 function AdminCardGrid({ items, onEdit, onDelete }) {
   return (
     <div className="admin-card-grid">
-      {items.map((u) => (
+      {(items || []).map((u) => (
         <motion.div key={u.id} className="admin-card glass-panel" layout initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
           <Avatar size={56} gender={u.gender} />
           <div className="admin-card-body">

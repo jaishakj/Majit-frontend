@@ -26,9 +26,15 @@ export function usePaginatedUsers(filters = {}) {
       setError(null);
       try {
         const data = await withRetry(() => searchUsers({ ...filters, limit: PAGE_SIZE, offset }));
-        setItems((prev) => (append ? [...prev, ...data.items] : data.items));
-        setTotal(data.total);
-        offsetRef.current = offset + data.items.length;
+        // Defensive: tolerate an older/mismatched backend that returns a
+        // bare array instead of the {items, total, limit, offset} envelope,
+        // so a stale deploy degrades gracefully instead of crashing render.
+        const incomingItems = Array.isArray(data?.items) ? data.items : Array.isArray(data) ? data : [];
+        const incomingTotal = typeof data?.total === "number" ? data.total : incomingItems.length;
+
+        setItems((prev) => (append ? [...prev, ...incomingItems] : incomingItems));
+        setTotal(incomingTotal);
+        offsetRef.current = offset + incomingItems.length;
       } catch (err) {
         setError(err);
       } finally {

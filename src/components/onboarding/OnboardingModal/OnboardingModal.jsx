@@ -117,7 +117,7 @@ export default function OnboardingModal({ open, onClose, dismissible = false }) 
 
                 {!loading &&
                   !error &&
-                  items.map((user) => <UserCard key={user.id} user={user} onSelect={pickProfile} />)}
+                  (items || []).map((user) => <UserCard key={user.id} user={user} onSelect={pickProfile} />)}
               </div>
             </motion.div>
           )}

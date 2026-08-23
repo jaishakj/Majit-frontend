@@ -13,8 +13,10 @@ export function useAdminUsers(filters = {}) {
     setError(null);
     return withRetry(() => adminListUsers(filters))
       .then((data) => {
-        setItems(data.items);
-        setTotal(data.total);
+        const incomingItems = Array.isArray(data?.items) ? data.items : Array.isArray(data) ? data : [];
+        const incomingTotal = typeof data?.total === "number" ? data.total : incomingItems.length;
+        setItems(incomingItems);
+        setTotal(incomingTotal);
       })
       .catch((err) => setError(err))
       .finally(() => setLoading(false));

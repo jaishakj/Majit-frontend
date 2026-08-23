@@ -31,8 +31,11 @@ export function useRankedCandidates(userId, requestLimit = 200) {
         withRetry(() => fetchRecommendationExplanations(userId, requestLimit)),
       ]);
 
-      const scoreById = new Map(explanations.map((e) => [e.candidate_user_id, e]));
-      const merged = profiles.map((profile) => {
+      const safeProfiles = Array.isArray(profiles) ? profiles : [];
+      const safeExplanations = Array.isArray(explanations) ? explanations : [];
+
+      const scoreById = new Map(safeExplanations.map((e) => [e.candidate_user_id, e]));
+      const merged = safeProfiles.map((profile) => {
         const explanation = scoreById.get(profile.id);
         return {
           ...profile,
