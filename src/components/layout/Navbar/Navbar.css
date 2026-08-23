@@ -3,7 +3,7 @@
   top: 0;
   z-index: 40;
   padding: var(--space-4) 0;
-  background: linear-gradient(180deg, rgba(10, 7, 20, 0.9), rgba(10, 7, 20, 0.55) 80%, transparent);
+  background: linear-gradient(180deg, rgba(10, 7, 20, 0.92), rgba(10, 7, 20, 0.6) 80%, transparent);
   backdrop-filter: blur(10px);
 }
 
@@ -44,26 +44,78 @@
   background: var(--accent-gradient);
 }
 
-.navbar-profile-btn {
+.navbar-session {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-4) var(--space-1) var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--bg-panel-glass);
+  border: 1px solid var(--border-hairline);
+  color: var(--text-primary);
+  font-size: var(--fs-small);
+  font-weight: 600;
+  transition: border-color var(--dur-fast) var(--ease-out);
+}
+
+.navbar-session:hover {
+  border-color: var(--border-accent-strong);
+}
+
+.navbar-session-name {
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.navbar-mobile-toggle {
+  display: none;
   width: 40px;
   height: 40px;
   border-radius: 50%;
+  align-items: center;
+  justify-content: center;
   background: var(--bg-panel-glass);
   border: 1px solid var(--border-hairline);
-  color: var(--accent-pink-bright);
-  transition: border-color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
+  color: var(--text-primary);
 }
 
-.navbar-profile-btn:hover {
-  border-color: var(--border-accent-strong);
-  transform: translateY(-1px);
+.navbar-mobile-menu {
+  display: none;
+  flex-direction: column;
+  overflow: hidden;
+  gap: var(--space-1);
+  padding: var(--space-3) 0 0;
 }
 
-@media (max-width: 640px) {
+.navbar-mobile-link {
+  padding: var(--space-3) var(--space-2);
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  font-weight: 600;
+  font-size: var(--fs-small);
+}
+
+.navbar-mobile-link.is-active {
+  color: var(--text-primary);
+  background: var(--accent-gradient-soft);
+}
+
+@media (max-width: 720px) {
   .navbar-links {
-    gap: var(--space-4);
+    display: none;
+  }
+
+  .navbar-session-name {
+    display: none;
+  }
+
+  .navbar-mobile-toggle {
+    display: inline-flex;
+  }
+
+  .navbar-mobile-menu {
+    display: flex;
   }
 }

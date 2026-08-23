@@ -164,6 +164,22 @@ img {
   color: var(--text-primary);
 }
 
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  font-size: var(--fs-small);
+  font-weight: 600;
+  align-self: flex-start;
+}
+
+.back-link:hover {
+  color: var(--text-primary);
+}
+
 .text-secondary {
   color: var(--text-secondary);
 }

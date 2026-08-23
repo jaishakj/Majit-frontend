@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { motion } from "framer-motion";
 import Background from "../../components/layout/Background/Background";
 import Navbar from "../../components/layout/Navbar/Navbar";
@@ -5,12 +6,14 @@ import StatCard from "../../components/cards/StatCard/StatCard";
 import InterestChart from "../../components/charts/InterestChart/InterestChart";
 import StatisticsChart from "../../components/charts/StatisticsChart/StatisticsChart";
 import NetworkGraph from "../../components/charts/NetworkGraph/NetworkGraph";
-import LoadingHeart from "../../components/animations/LoadingHeart/LoadingHeart";
+import RequestState from "../../components/feedback/RequestState/RequestState";
+import { SkeletonCardGrid } from "../../components/feedback/Skeleton/Skeleton";
 import { useAnalytics } from "../../hooks/useAnalytics";
 import "./Analytics.css";
 
 export default function Analytics() {
-  const { userStats, matchStats, interests, cities, ages, network, loading, error } = useAnalytics();
+  const { userStats, matchStats, interests, cities, ages, network, loading, error, reload } = useAnalytics();
+  const [distributionTab, setDistributionTab] = useState("interests");
 
   return (
     <div className="page analytics-page">
@@ -21,52 +24,80 @@ export default function Analytics() {
         <header className="analytics-header">
           <span className="eyebrow">✦ Analytics ✦</span>
           <h1>Analytics</h1>
-          <p className="text-secondary">A quick look at your community.</p>
+          <p className="text-secondary">A live look at your community — every number here comes straight from the database.</p>
         </header>
 
-        {loading && <LoadingHeart label="Crunching the numbers" />}
-
-        {error && <p className="center-state">Couldn't load analytics right now. Try refreshing.</p>}
-
-        {!loading && !error && (
+        <RequestState
+          loading={loading}
+          error={error}
+          isEmpty={false}
+          loadingView={<SkeletonCardGrid count={5} />}
+          onRetry={reload}
+        >
           <motion.div
-            className="analytics-grid"
+            className="analytics-kpi-row"
             initial="hidden"
             animate="show"
-            variants={{ show: { transition: { staggerChildren: 0.08 } } }}
+            variants={{ show: { transition: { staggerChildren: 0.06 } } }}
           >
             <Reveal>
               <StatCard icon={<PeopleGlyph />} label="Total users" value={userStats?.total_users ?? 0} />
             </Reveal>
             <Reveal>
+              <StatCard
+                icon={<GenderGlyph />}
+                label="Male / Female"
+                value={`${userStats?.male_count ?? 0} / ${userStats?.female_count ?? 0}`}
+              />
+            </Reveal>
+            <Reveal>
               <StatCard icon={<HeartGlyph />} label="Total matches" value={matchStats?.total_matches ?? 0} />
             </Reveal>
+            <Reveal>
+              <StatCard
+                icon={<SparkGlyph />}
+                label="Avg. compatibility"
+                value={`${Math.round((matchStats?.avg_compatibility ?? 0) * 100)}%`}
+              />
+            </Reveal>
+            <Reveal>
+              <StatCard icon={<CityGlyph />} label="Cities" value={userStats?.city_count ?? 0} />
+            </Reveal>
+          </motion.div>
 
+          <div className="analytics-grid">
             <Reveal className="analytics-panel">
               <div className="analytics-panel-head">
-                <span className="analytics-panel-icon">
-                  <CityGlyph />
-                </span>
-                <h2>City distribution</h2>
+                <div className="analytics-tabs" role="tablist" aria-label="Distribution view">
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={distributionTab === "interests"}
+                    className={distributionTab === "interests" ? "is-active" : ""}
+                    onClick={() => setDistributionTab("interests")}
+                  >
+                    Interests
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={distributionTab === "cities"}
+                    className={distributionTab === "cities" ? "is-active" : ""}
+                    onClick={() => setDistributionTab("cities")}
+                  >
+                    Cities
+                  </button>
+                </div>
               </div>
-              <InterestChart items={cities.slice(0, 5).map((c) => ({ label: c.city, value: toPercent(c.count, cities) }))} />
+              {distributionTab === "interests" ? (
+                <InterestChart items={interests.map((i) => ({ label: i.interest, value: toPercent(i.count, interests) }))} />
+              ) : (
+                <InterestChart items={cities.slice(0, 6).map((c) => ({ label: c.city, value: toPercent(c.count, cities) }))} />
+              )}
             </Reveal>
 
             <Reveal className="analytics-panel">
               <div className="analytics-panel-head">
-                <span className="analytics-panel-icon">
-                  <SparkGlyph />
-                </span>
-                <h2>Most popular interests</h2>
-              </div>
-              <InterestChart items={interests.map((i) => ({ label: i.interest, value: toPercent(i.count, interests, "count") }))} />
-            </Reveal>
-
-            <Reveal className="analytics-panel analytics-panel--wide">
-              <div className="analytics-panel-head">
-                <span className="analytics-panel-icon">
-                  <BarGlyph />
-                </span>
                 <h2>Age distribution</h2>
               </div>
               <StatisticsChart data={ages} />
@@ -74,15 +105,13 @@ export default function Analytics() {
 
             <Reveal className="analytics-panel analytics-panel--wide">
               <div className="analytics-panel-head">
-                <span className="analytics-panel-icon">
-                  <HeartGlyph />
-                </span>
                 <h2>Relationship network</h2>
+                <span className="analytics-panel-hint text-secondary">Scroll to zoom, drag to pan</span>
               </div>
               <NetworkGraph graph={network} />
             </Reveal>
-          </motion.div>
-        )}
+          </div>
+        </RequestState>
       </div>
     </div>
   );
@@ -100,8 +129,8 @@ function Reveal({ children, className = "" }) {
   );
 }
 
-function toPercent(count, list, key = "count") {
-  const max = Math.max(...list.map((item) => item[key] ?? item.count ?? 1), 1);
+function toPercent(count, list) {
+  const max = Math.max(...list.map((item) => item.count ?? 1), 1);
   return Math.round((count / max) * 100);
 }
 
@@ -116,6 +145,15 @@ function PeopleGlyph() {
   );
 }
 
+function GenderGlyph() {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+      <circle cx="9" cy="15" r="5" stroke="currentColor" strokeWidth="1.8" />
+      <path d="M13 11l6-6M14 5h5v5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
 function HeartGlyph() {
   return (
     <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
@@ -124,18 +162,9 @@ function HeartGlyph() {
   );
 }
 
-function CityGlyph() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-      <path d="M4 21V8l6-4 6 4v13" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
-      <path d="M14 21v-7h4v7" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
 function SparkGlyph() {
   return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
       <path
         d="M12 3l1.6 4.8L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.2L12 3Z"
         stroke="currentColor"
@@ -146,10 +175,11 @@ function SparkGlyph() {
   );
 }
 
-function BarGlyph() {
+function CityGlyph() {
   return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-      <path d="M5 20V10M12 20V4M19 20v-7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+      <path d="M4 21V8l6-4 6 4v13" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+      <path d="M14 21v-7h4v7" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
     </svg>
   );
 }

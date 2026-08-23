@@ -1,0 +1,118 @@
+.profile-card-grid {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  transition: border-color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
+}
+
+.profile-card-grid:hover {
+  border-color: var(--border-accent);
+  transform: translateY(-3px);
+}
+
+.profile-card-score {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-gradient);
+  color: #fff;
+  font-size: var(--fs-tiny);
+  font-weight: 700;
+  box-shadow: 0 8px 18px -6px var(--glow-pink);
+}
+
+.profile-card-grid-link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  text-align: center;
+}
+
+.profile-card-avatar {
+  margin-bottom: var(--space-1);
+}
+
+.profile-card-name {
+  font-size: var(--fs-h3);
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.profile-card-age {
+  font-family: var(--font-body);
+  font-weight: 500;
+  color: var(--text-secondary);
+  font-size: var(--fs-small);
+}
+
+.profile-card-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--text-secondary);
+  font-size: var(--fs-tiny);
+}
+
+.profile-card-meta svg {
+  color: var(--accent-pink-bright);
+}
+
+.profile-card-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+.profile-card-chip {
+  font-size: var(--fs-tiny);
+  padding: 3px var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--accent-gradient-soft);
+  border: 1px solid var(--border-accent);
+  color: var(--text-primary);
+}
+
+.profile-card-chip--skill {
+  background: rgba(168, 85, 247, 0.12);
+  border-color: rgba(168, 85, 247, 0.3);
+}
+
+.profile-card-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+
+.profile-card-view {
+  flex: 1;
+  justify-content: center;
+  padding: var(--space-2) var(--space-4);
+  font-size: var(--fs-small);
+}
+
+.profile-card-connect {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--accent-gradient);
+  color: #fff;
+  border: none;
+  box-shadow: 0 10px 22px -8px var(--glow-pink);
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.profile-card-connect:hover {
+  transform: scale(1.06);
+}

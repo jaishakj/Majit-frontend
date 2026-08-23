@@ -1,11 +1,13 @@
-import { useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { motion } from "framer-motion";
 import Background from "../../components/layout/Background/Background";
 import Navbar from "../../components/layout/Navbar/Navbar";
-import MatchReveal from "../../components/animations/MatchReveal/MatchReveal";
-import LoadingHeart from "../../components/animations/LoadingHeart/LoadingHeart";
 import Avatar from "../../components/cards/UserCard/Avatar";
+import CompatibilityRing from "../../components/charts/CompatibilityRing/CompatibilityRing";
+import FactorBreakdown from "../../components/charts/FactorBreakdown/FactorBreakdown";
+import RequestState from "../../components/feedback/RequestState/RequestState";
+import LoadingHeart from "../../components/animations/LoadingHeart/LoadingHeart";
+import { useCandidateExplanation, useRankedCandidates } from "../../hooks/useMatches";
 import { useUser } from "../../hooks/useUsers";
 import useStore from "../../store/useStore";
 import "./Match.css";
@@ -13,12 +15,22 @@ import "./Match.css";
 export default function Match() {
   const { candidateId } = useParams();
   const navigate = useNavigate();
-  const { user: candidate, loading, error } = useUser(candidateId);
-  const setLastMatched = useStore((s) => s.setLastMatched);
+  const selfId = useStore((s) => s.selfId);
 
-  useEffect(() => {
-    if (candidateId) setLastMatched(candidateId);
-  }, [candidateId, setLastMatched]);
+  const { user: candidate, loading: userLoading, error: userError } = useUser(candidateId);
+  const { explanation, loading: explanationLoading, error: explanationError, reload } = useCandidateExplanation(
+    selfId,
+    candidateId
+  );
+  const { candidates } = useRankedCandidates(selfId, 300);
+
+  const loading = userLoading || explanationLoading;
+  const error = userError || explanationError;
+
+  const reasons = (explanation?.reasons ?? []).slice(0, 5);
+
+  const currentIndex = candidates.findIndex((c) => c.id === candidateId);
+  const nextCandidate = currentIndex >= 0 ? candidates[currentIndex + 1] : null;
 
   return (
     <div className="page match-page">
@@ -26,63 +38,102 @@ export default function Match() {
       <Navbar />
 
       <div className="container match-inner">
-        {loading && <LoadingHeart label="Confirming your match" />}
-
-        {error && <p className="center-state">We couldn't load this match. They may have been removed.</p>}
-
-        {!loading && !error && candidate && (
-          <>
-            <motion.div
-              className="match-title"
-              initial={{ opacity: 0, y: -12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5 }}
-            >
-              <span className="match-title-heart">♥</span>
-              <h1>
-                It's a <span className="home-highlight-text">Match!</span> 💖
-              </h1>
-              <p className="text-secondary">Here's your perfect match</p>
-            </motion.div>
-
-            <MatchReveal>
-              <div className="match-candidate">
-                <Avatar size={140} gender={candidate.gender} />
-                <h2>{candidate.name}</h2>
-
-                <dl className="match-candidate-facts">
+        <RequestState
+          loading={loading}
+          error={error}
+          isEmpty={!loading && !error && !candidate}
+          loadingView={<LoadingHeart label="Calculating compatibility" />}
+          emptyMessage="This profile couldn't be found."
+          onRetry={reload}
+        >
+          {candidate && (
+            <>
+              <motion.div
+                className="match-hero"
+                initial={{ opacity: 0, y: -10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5 }}
+              >
+                <span className="eyebrow">✦ Compatibility Reveal ✦</span>
+                <div className="match-hero-identity">
+                  <Avatar size={96} gender={candidate.gender} />
                   <div>
-                    <dt>Age</dt>
-                    <dd>{candidate.age}</dd>
+                    <h1>
+                      {candidate.name} <span className="match-hero-age">{candidate.age}</span>
+                    </h1>
+                    <p className="text-secondary">{candidate.city}</p>
                   </div>
-                  <div>
-                    <dt>City</dt>
-                    <dd>{candidate.city}</dd>
-                  </div>
-                  <div>
-                    <dt>Interests</dt>
-                    <dd>{(candidate.interests || []).slice(0, 3).join(", ") || "—"}</dd>
-                  </div>
-                </dl>
+                </div>
+              </motion.div>
 
-                <button
-                  type="button"
-                  className="btn-primary match-cta"
-                  onClick={() => navigate(`/profile/${candidate.id}`)}
-                >
-                  Start a Conversation
-                  <ArrowGlyph />
-                </button>
+              <div className="match-score-panel glass-panel">
+                {explanation ? (
+                  <CompatibilityRing score={explanation.compatibility_score} size={200} label="Compatibility" />
+                ) : (
+                  <p className="text-secondary">Score unavailable — recompute matches and try again.</p>
+                )}
+
+                {explanation?.component_scores && (
+                  <div className="match-breakdown">
+                    <h2>How we got there</h2>
+                    <FactorBreakdown scores={explanation.component_scores} />
+                  </div>
+                )}
               </div>
-            </MatchReveal>
 
-            <button type="button" className="btn-ghost match-continue" onClick={() => navigate("/discover")}>
-              Keep browsing
-            </button>
-          </>
-        )}
+              {reasons.length > 0 && (
+                <div className="match-reasons glass-panel">
+                  <h2>Why you're a good match</h2>
+                  <ul>
+                    {reasons.map((reason, i) => (
+                      <motion.li
+                        key={reason}
+                        initial={{ opacity: 0, x: -10 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ delay: 0.15 * i, duration: 0.35 }}
+                      >
+                        <HeartTick />
+                        {reason}
+                      </motion.li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              <div className="match-actions">
+                <button type="button" className="btn-ghost" onClick={() => navigate("/discover")}>
+                  Back to discovery
+                </button>
+                {nextCandidate ? (
+                  <button type="button" className="btn-primary" onClick={() => navigate(`/match/${nextCandidate.id}`)}>
+                    Next match
+                    <ArrowGlyph />
+                  </button>
+                ) : (
+                  <button type="button" className="btn-primary" onClick={() => navigate(`/profile/${candidate.id}`)}>
+                    View full profile
+                    <ArrowGlyph />
+                  </button>
+                )}
+              </div>
+              {nextCandidate && (
+                <button type="button" className="match-profile-link" onClick={() => navigate(`/profile/${candidate.id}`)}>
+                  View {candidate.name}'s full profile
+                </button>
+              )}
+            </>
+          )}
+        </RequestState>
       </div>
     </div>
+  );
+}
+
+function HeartTick() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" className="match-reason-icon">
+      <path d="M12 20.5s-7.5-4.7-10-9.2C.4 8 1.8 4.2 5.4 3.4c2-.5 4 .3 5 2 1-1.7 3-2.5 5-2 3.6.8 5 4.6 3.4 7.9-2.5 4.5-10 9.2-10 9.2Z" />
+    </svg>
   );
 }
 

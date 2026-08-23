@@ -1,16 +1,19 @@
 .home-page {
-  display: flex;
-  align-items: center;
-  min-height: 100vh;
-  padding-top: 0;
+  padding-top: var(--space-6);
 }
 
 .home-inner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.home-top {
   display: grid;
   grid-template-columns: 1.1fr 0.9fr;
   align-items: center;
   gap: var(--space-7);
-  min-height: 100vh;
+  min-height: 72vh;
 }
 
 .home-copy {
@@ -41,7 +44,7 @@
 
 .home-subhead {
   font-size: 1.05rem;
-  max-width: 420px;
+  max-width: 440px;
 }
 
 .home-cta {
@@ -59,7 +62,6 @@
 .home-portrait-pair {
   display: flex;
   align-items: flex-end;
-  gap: -20px;
 }
 
 .home-portrait-pair :nth-child(1) {
@@ -67,12 +69,73 @@
   z-index: 1;
 }
 
+.home-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-5);
+}
+
+.home-steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding-top: var(--space-4);
+}
+
+.home-steps-heading {
+  font-size: var(--fs-h1);
+  max-width: 520px;
+}
+
+.home-steps-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-5);
+  margin-top: var(--space-3);
+}
+
+.home-step {
+  padding: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.home-step-number {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--accent-gradient);
+  color: #fff;
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+
+.home-step h3 {
+  font-size: var(--fs-h3);
+}
+
+.home-final-cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-5);
+  padding: var(--space-7);
+  flex-wrap: wrap;
+}
+
+.home-final-cta h2 {
+  font-size: var(--fs-h2);
+}
+
 @media (max-width: 900px) {
-  .home-inner {
+  .home-top {
     grid-template-columns: 1fr;
     text-align: center;
-    padding-top: var(--space-6);
-    gap: var(--space-6);
+    min-height: auto;
   }
 
   .home-copy {
@@ -85,5 +148,18 @@
 
   .home-visual {
     min-height: 280px;
+  }
+
+  .home-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .home-steps-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .home-final-cta {
+    flex-direction: column;
+    text-align: center;
   }
 }

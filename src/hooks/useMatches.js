@@ -1,8 +1,22 @@
 import { useCallback, useEffect, useState } from "react";
-import { calculateMatches, fetchRecommendations } from "../services/api";
+import {
+  calculateMatches,
+  fetchRecommendationExplanations,
+  fetchRecommendations,
+  withRetry,
+} from "../services/api";
 
-export function useRecommendations(userId, limit = 20) {
-  const [recommendations, setRecommendations] = useState([]);
+/**
+ * Fetches the ranked candidate list once, merging the public recommendation
+ * order with the score breakdown from the explanations endpoint (candidate
+ * name/age/city + compatibility score + factor breakdown + reasons, all in
+ * one array). Filtering, sorting, and paging through this list happens
+ * client-side in Discover — the backend's recommendation engine only
+ * supports `limit`, not offset/filter/sort, so `requestLimit` pulls a
+ * generous page once rather than claiming true server pagination here.
+ */
+export function useRankedCandidates(userId, requestLimit = 200) {
+  const [candidates, setCandidates] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
@@ -11,21 +25,63 @@ export function useRecommendations(userId, limit = 20) {
     setLoading(true);
     setError(null);
     try {
-      // Scores are computed lazily — make sure this user's matches exist
-      // before asking for a ranked list.
-      await calculateMatches(userId);
-      const data = await fetchRecommendations(userId, limit);
-      setRecommendations(data);
+      await withRetry(() => calculateMatches(userId));
+      const [profiles, explanations] = await Promise.all([
+        withRetry(() => fetchRecommendations(userId, requestLimit)),
+        withRetry(() => fetchRecommendationExplanations(userId, requestLimit)),
+      ]);
+
+      const scoreById = new Map(explanations.map((e) => [e.candidate_user_id, e]));
+      const merged = profiles.map((profile) => {
+        const explanation = scoreById.get(profile.id);
+        return {
+          ...profile,
+          compatibilityScore: explanation?.compatibility_score ?? null,
+          componentScores: explanation?.component_scores ?? null,
+          reasons: explanation?.reasons ?? [],
+        };
+      });
+
+      setCandidates(merged);
     } catch (err) {
       setError(err);
     } finally {
       setLoading(false);
     }
-  }, [userId, limit]);
+  }, [userId, requestLimit]);
 
   useEffect(() => {
     load();
   }, [load]);
 
-  return { recommendations, loading, error, reload: load };
+  return { candidates, loading, error, reload: load };
+}
+
+/** Single-candidate score breakdown — used on the Match reveal page. */
+export function useCandidateExplanation(userId, candidateId, requestLimit = 300) {
+  const [explanation, setExplanation] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+
+  const load = useCallback(async () => {
+    if (!userId || !candidateId) return;
+    setLoading(true);
+    setError(null);
+    try {
+      await withRetry(() => calculateMatches(userId));
+      const explanations = await withRetry(() => fetchRecommendationExplanations(userId, requestLimit));
+      const match = explanations.find((e) => e.candidate_user_id === candidateId);
+      setExplanation(match ?? null);
+    } catch (err) {
+      setError(err);
+    } finally {
+      setLoading(false);
+    }
+  }, [userId, candidateId, requestLimit]);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  return { explanation, loading, error, reload: load };
 }

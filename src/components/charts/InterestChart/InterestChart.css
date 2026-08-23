@@ -9,6 +9,17 @@
   grid-template-columns: 22px auto 1fr 44px;
   align-items: center;
   gap: var(--space-3);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  transition: background var(--dur-fast) var(--ease-out);
+}
+
+.interest-chart-row:hover {
+  background: rgba(236, 72, 153, 0.06);
+}
+
+.interest-chart-row:hover .interest-chart-bar-fill {
+  filter: brightness(1.15);
 }
 
 .interest-chart-icon {

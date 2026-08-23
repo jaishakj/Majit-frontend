@@ -1,6 +1,6 @@
-# MaJit — Frontend
+# MaJit — Frontend (v2, production redesign)
 
-React + Vite frontend for the MaJit compatibility platform. Talks to the FastAPI backend over REST.
+React + Vite frontend for the MaJit compatibility platform.
 
 ## Setup
 
@@ -10,55 +10,47 @@ cp .env.example .env   # set VITE_API_URL to your running backend
 npm run dev
 ```
 
-## Build
+## Build / verify
 
 ```bash
-npm run build   # outputs to dist/
-npm run preview # serve the production build locally
+npm run build     # production build — currently clean, no size warnings
+npx oxlint src     # project's linter — 0 errors
+npm run preview    # serve the production build locally
 ```
 
-## Deploy
+## What changed in this pass
 
-Vercel: point it at this folder, it picks up `vercel.json` for SPA routing automatically. Set `VITE_API_URL` in the Vercel project's environment variables to your deployed Render backend URL.
+This was a full production-polish rework across every page, per an explicit brief. Highlights:
 
-## How identity works (no login on the backend)
+- **Discover**: full-page gender-first flow replaced with a compact `OnboardingModal` stepper. Dynamic "N profiles available" from a real DB count. Search + filters (age/city/interest/skill) + sort (compatibility/name/age), client-side over a ranked candidate set fetched once (see limitation below), with `IntersectionObserver`-driven infinite scroll. Every card shows a real compatibility percentage.
+- **Match**: now the hero experience — animated `CompatibilityRing` gauge, per-factor `FactorBreakdown` bars (age/education/interests/skills/location/personality), 3–5 real reasons from the backend, "Next match" chained through the same ranked list.
+- **Profile**: richer stat row, skill/interest chips, and a "Why this profile matches you" panel (see note below on what this replaced).
+- **Home**: real live stats (`useAnalytics`/`useUserCount`), 3-step explainer, CTA into Discover.
+- **Analytics**: KPI row (users, gender split, matches, avg. compatibility, cities), tabbed interests/cities chart, zoomable/pannable network graph (React Flow's built-in controls).
+- **Navbar**: active-route indicator, session indicator (avatar + name once a profile is picked), mobile hamburger menu.
+- **New Admin page** (`/admin`): table/card toggle, search/filter/sort, edit (`PUT`), delete with `ConfirmDialog`, CSV/XLSX import with real progress (received/inserted/updated/duplicates), duplicate-file rejection, DB total vs. filtered count.
+- **Cross-cutting**: `Toast` notifications, `RequestState` (a failed request can never render as "no results" — loading/error/empty are separate branches everywhere), `Skeleton` loaders, retry-with-backoff on GETs (`withRetry` in `services/api.js`), consistent `PageTransition` between routes.
 
-The backend has no auth system — `/api/users` just lists the imported dataset. The Discover flow's "who are you hoping to connect with" step (from the design) does double duty as identity selection:
+## Product decisions made without asking — flagged here
 
-1. Pick a gender (Step 1)
-2. Pick which imported profile is "you" from a searchable list (Step 2 — this list-picker isn't in the original mockups; I added it because there's no other way to establish "who's asking" without a login system)
-3. That profile's id drives every `/api/recommendations` and `/api/matches` call from then on, and is what "My Profile" in the navbar points to
+1. **Compatibility score shown on Discover cards.** The backend's original spec deliberately hid this ("keep users curious"). This brief explicitly asked for a "compatibility preview," so I reversed that — using the previously-unused `/api/recommendations/explanations` endpoint. Worth knowing this endpoint has no auth gate on the backend; fine for a prototype, not for production traffic.
 
-This choice is persisted in `localStorage` via Zustand (`store/useStore.js`) so refreshing doesn't reset it.
+2. **"Personality/education sections" on Profile → became "Why this profile matches you."** The public `UserOut` schema deliberately never exposes raw personality-trait vectors or academic percentages (privacy-by-design in the original backend spec) — only aggregate per-factor *scores* are available via the explanations endpoint. Rather than add new public fields exposing that raw data, I built the section from the real aggregate scores instead. If you actually want raw trait/education data shown, that's a backend schema change, not a frontend one.
 
-## Pages → routes
+3. **True pagination exists for `/api/users/search` and `/api/admin/users` (real server-side offset + total count — I fixed a real bug here, see backend notes) but NOT for `/api/recommendations`.** The recommendation engine only supports `limit`. So Discover's "infinite scroll" fetches a generous batch once (up to 300 ranked candidates) and paginates/filters/sorts that client-side. This is honest about what it is — not real server pagination for the ranked list — and is called out in code comments in `hooks/useMatches.js`. If your dataset regularly exceeds ~300 opposite-gender candidates per user, this needs a real backend endpoint (offset + filter + sort on `/api/recommendations`) as follow-up work.
 
-| Route | Page | Mockup |
-|---|---|---|
-| `/` | Home | Image 1 |
-| `/discover` | Discover (gender → identity → browse) | Image 5 (step 1) |
-| `/match/:candidateId` | Match reveal | Image 4 |
-| `/profile/:userId` | Profile (view or edit-your-own) | Image 2 |
-| `/analytics` | Analytics dashboard | Image 3 |
-
-## Design system
-
-Tokens live in `src/styles/variables.css` — deep navy-plum background, a single magenta-to-violet accent gradient, Outfit for display type, Manrope for body. The recurring visual signature (glow + orbit rings + drifting sparkles) is `components/layout/Background/Background.jsx`, reused on every page at lower intensity than the hero.
-
-Avatars are procedurally-drawn SVG silhouettes (`components/cards/UserCard/Avatar.jsx`), not stock photography — keeps the app from implying real photos of the imported (consented, but not photographed) dataset.
-
-## What's deliberately NOT shown to the user
-
-Per the backend's product spec, `MatchCard` (the Discover browsing card) never renders a compatibility score or explanation — only ranked order does that work. The `/api/recommendations/explanations/:id` endpoint exists on the backend but nothing in this frontend calls it.
+4. **Admin has no authentication.** Neither does the backend, at all. `/api/admin/*` is unprotected — it exposes phone numbers and allows destructive writes to anyone who can reach the API. This is fine for local development; it must not be deployed publicly without an auth layer added to the backend first.
 
 ## Verified before delivery
 
-- `npm run build` — clean production build, code-split so the Analytics route (Recharts + React Flow) doesn't bloat the main bundle
-- `npx oxlint src` — 0 errors (4 informational warnings about the standard fetch-in-useEffect pattern, expected and safe)
-- All relative imports resolve to real files
-- Not yet verified: a live round-trip against a running backend — I don't have your Neon/Render instance reachable from here. Run `npm run dev` with `VITE_API_URL` pointed at a live backend and click through Discover → Match → Profile → Analytics before considering this done end-to-end.
+- `npm run build` — clean, zero warnings (fixed a real bundling bug: `StatCard` was importing Recharts unconditionally and got pulled into the non-lazy `Home` page, ballooning the main bundle to 731KB for an unused sparkline feature — removed the dead feature, bundle dropped back to 444KB)
+- `npx oxlint src` — 0 errors (7 informational warnings, same standard fetch-in-effect pattern as before, plus one fast-refresh advisory on `Toast.jsx` — none are bugs)
+- All relative imports resolve to real files, no dead references to renamed/removed components
+- Production build serves and all routes (including lazy-loaded `/analytics` and `/admin`) return 200 via `vite preview`
+- **Not verified**: an actual click-through against a live backend — still don't have your Neon/Render instance reachable from this environment. This build depends on new backend endpoints (`/api/users/count`, paginated `/api/users/search`, all of `/api/admin/*`) — deploy the updated backend first, then walk through Discover → Match → Profile → Admin once before calling this done end-to-end.
 
-## Still open (steps 9–10 from your dev order)
+## Still open
 
-- Mobile responsiveness has been built in throughout (every page has a `@media` breakpoint), but I haven't tested on an actual device/emulator — worth a manual pass.
-- Deployment itself (pushing to Vercel, wiring the env var) is on you — `vercel.json` is ready but I can't deploy from this environment.
+- Backend `/api/recommendations` doesn't support offset/filter/sort — see decision #3 above.
+- No auth anywhere — see decision #4. This is the biggest gap between "looks production-ready" and "is production-ready."
+- Mobile responsiveness is built into every page's CSS but untested on a real device/emulator.

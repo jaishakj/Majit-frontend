@@ -14,6 +14,12 @@
   font-size: var(--fs-h1);
 }
 
+.analytics-kpi-row {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: var(--space-4);
+}
+
 .analytics-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -36,23 +42,47 @@
 .analytics-panel-head {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
+  justify-content: space-between;
   margin-bottom: var(--space-5);
-}
-
-.analytics-panel-icon {
-  width: 40px;
-  height: 40px;
-  border-radius: var(--radius-md);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--accent-gradient);
-  color: #fff;
 }
 
 .analytics-panel-head h2 {
   font-size: var(--fs-h3);
+}
+
+.analytics-panel-hint {
+  font-size: var(--fs-tiny);
+}
+
+.analytics-tabs {
+  display: inline-flex;
+  gap: var(--space-1);
+  padding: 3px;
+  border-radius: var(--radius-pill);
+  background: rgba(10, 7, 20, 0.4);
+  border: 1px solid var(--border-hairline);
+}
+
+.analytics-tabs button {
+  border: none;
+  background: none;
+  color: var(--text-secondary);
+  font-size: var(--fs-small);
+  font-weight: 600;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-pill);
+  transition: background var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+}
+
+.analytics-tabs button.is-active {
+  background: var(--accent-gradient);
+  color: #fff;
+}
+
+@media (max-width: 900px) {
+  .analytics-kpi-row {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }
 
 @media (max-width: 800px) {

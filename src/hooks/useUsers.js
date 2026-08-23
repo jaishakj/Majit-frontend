@@ -1,26 +1,97 @@
-import { useCallback, useEffect, useState } from "react";
-import { fetchUser, searchUsers } from "../services/api";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { countUsers, fetchUser, searchUsers, withRetry } from "../services/api";
 
-export function useUserSearch({ gender, city, interest, limit = 30 } = {}) {
-  const [users, setUsers] = useState([]);
+const PAGE_SIZE = 20;
+
+/**
+ * Server-side paginated, filtered, sorted user search with infinite-scroll
+ * accumulation. Every page comes straight from /api/users/search — no
+ * client-side slicing — so `total` is always the true filtered count, not
+ * just how much has loaded so far.
+ */
+export function usePaginatedUsers(filters = {}) {
+  const [items, setItems] = useState([]);
+  const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState(null);
+  const offsetRef = useRef(0);
+  const filtersKey = JSON.stringify(filters);
 
-  const reload = useCallback(() => {
-    setLoading(true);
-    setError(null);
-    searchUsers({ gender, city, interest, limit })
-      .then(setUsers)
-      .catch((err) => setError(err))
-      .finally(() => setLoading(false));
-  }, [gender, city, interest, limit]);
+  const loadPage = useCallback(
+    async (offset, { append }) => {
+      if (filters === null) return;
+      const setBusy = append ? setLoadingMore : setLoading;
+      setBusy(true);
+      setError(null);
+      try {
+        const data = await withRetry(() => searchUsers({ ...filters, limit: PAGE_SIZE, offset }));
+        setItems((prev) => (append ? [...prev, ...data.items] : data.items));
+        setTotal(data.total);
+        offsetRef.current = offset + data.items.length;
+      } catch (err) {
+        setError(err);
+      } finally {
+        setBusy(false);
+      }
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [filtersKey]
+  );
 
   useEffect(() => {
-    if (!gender) return;
-    reload();
-  }, [gender, reload]);
+    if (filters === null) {
+      setItems([]);
+      setTotal(0);
+      return;
+    }
+    offsetRef.current = 0;
+    loadPage(0, { append: false });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filtersKey]);
 
-  return { users, loading, error, reload };
+  const loadMore = useCallback(() => {
+    if (loadingMore || loading) return;
+    if (offsetRef.current >= total) return;
+    loadPage(offsetRef.current, { append: true });
+  }, [loadPage, loadingMore, loading, total]);
+
+  const reload = useCallback(() => {
+    offsetRef.current = 0;
+    loadPage(0, { append: false });
+  }, [loadPage]);
+
+  return {
+    items,
+    total,
+    loading,
+    loadingMore,
+    error,
+    hasMore: items.length < total,
+    loadMore,
+    reload,
+  };
+}
+
+export function useUserCount(filters = {}) {
+  const [total, setTotal] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const filtersKey = JSON.stringify(filters);
+
+  useEffect(() => {
+    let cancelled = false;
+    setLoading(true);
+    withRetry(() => countUsers(filters))
+      .then((n) => !cancelled && setTotal(n))
+      .catch(() => !cancelled && setTotal(null))
+      .finally(() => !cancelled && setLoading(false));
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filtersKey]);
+
+  return { total, loading };
 }
 
 export function useUser(userId) {
@@ -28,15 +99,19 @@ export function useUser(userId) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
-  useEffect(() => {
+  const load = useCallback(() => {
     if (!userId) return;
     setLoading(true);
     setError(null);
-    fetchUser(userId)
+    withRetry(() => fetchUser(userId))
       .then(setUser)
       .catch((err) => setError(err))
       .finally(() => setLoading(false));
   }, [userId]);
 
-  return { user, loading, error };
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  return { user, loading, error, reload: load };
 }

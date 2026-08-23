@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   fetchAgeDistribution,
   fetchCityDistribution,
@@ -6,6 +6,7 @@ import {
   fetchMatchStats,
   fetchNetworkGraph,
   fetchUserStats,
+  withRetry,
 } from "../services/api";
 
 export function useAnalytics() {
@@ -20,22 +21,21 @@ export function useAnalytics() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  useEffect(() => {
+  const load = useCallback(() => {
     let cancelled = false;
     setLoading(true);
     setError(null);
 
     Promise.all([
-      fetchUserStats(),
-      fetchMatchStats(),
-      fetchInterestDistribution(6),
-      fetchCityDistribution(),
-      fetchAgeDistribution(5),
-      fetchNetworkGraph(0.6, 150),
+      withRetry(fetchUserStats),
+      withRetry(fetchMatchStats),
+      withRetry(() => fetchInterestDistribution(8)),
+      withRetry(fetchCityDistribution),
+      withRetry(() => fetchAgeDistribution(5)),
+      withRetry(() => fetchNetworkGraph(0.6, 150)),
     ])
       .then(([userStats, matchStats, interests, cities, ages, network]) => {
-        if (cancelled) return;
-        setData({ userStats, matchStats, interests, cities, ages, network });
+        if (!cancelled) setData({ userStats, matchStats, interests, cities, ages, network });
       })
       .catch((err) => !cancelled && setError(err))
       .finally(() => !cancelled && setLoading(false));
@@ -45,5 +45,10 @@ export function useAnalytics() {
     };
   }, []);
 
-  return { ...data, loading, error };
+  useEffect(() => {
+    const cancel = load();
+    return cancel;
+  }, [load]);
+
+  return { ...data, loading, error, reload: load };
 }
