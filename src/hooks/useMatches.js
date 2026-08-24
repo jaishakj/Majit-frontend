@@ -7,6 +7,20 @@ import {
 } from "../services/api";
 
 /**
+ * Persists compatibility scores to the Match table for Analytics (network
+ * graph, match stats) to read later. Recommendations themselves compute
+ * live and never read from this table, so this call must never block the
+ * user-facing render — fired and forgotten, errors swallowed. A user
+ * with a large candidate pool doing hundreds of individual writes here
+ * is exactly what made Discover hang for a minute-plus before this fix.
+ */
+function persistMatchesInBackground(userId) {
+  calculateMatches(userId).catch(() => {
+    /* best-effort only — recommendations don't depend on this succeeding */
+  });
+}
+
+/**
  * Fetches the ranked candidate list once, merging the public recommendation
  * order with the score breakdown from the explanations endpoint (candidate
  * name/age/city + compatibility score + factor breakdown + reasons, all in
@@ -25,7 +39,6 @@ export function useRankedCandidates(userId, requestLimit = 200) {
     setLoading(true);
     setError(null);
     try {
-      await withRetry(() => calculateMatches(userId));
       const [profiles, explanations] = await Promise.all([
         withRetry(() => fetchRecommendations(userId, requestLimit)),
         withRetry(() => fetchRecommendationExplanations(userId, requestLimit)),
@@ -46,6 +59,7 @@ export function useRankedCandidates(userId, requestLimit = 200) {
       });
 
       setCandidates(merged);
+      persistMatchesInBackground(userId);
     } catch (err) {
       setError(err);
     } finally {
@@ -71,10 +85,11 @@ export function useCandidateExplanation(userId, candidateId, requestLimit = 300)
     setLoading(true);
     setError(null);
     try {
-      await withRetry(() => calculateMatches(userId));
       const explanations = await withRetry(() => fetchRecommendationExplanations(userId, requestLimit));
-      const match = explanations.find((e) => e.candidate_user_id === candidateId);
+      const safeExplanations = Array.isArray(explanations) ? explanations : [];
+      const match = safeExplanations.find((e) => e.candidate_user_id === candidateId);
       setExplanation(match ?? null);
+      persistMatchesInBackground(userId);
     } catch (err) {
       setError(err);
     } finally {
